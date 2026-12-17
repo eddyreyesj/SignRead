@@ -22,24 +22,29 @@ class SignSpeakClient:
         self._client: httpx.AsyncClient | None = None
 
     async def _get_client(self) -> httpx.AsyncClient:
-        if self._client is None:
+        if not self.api_key:
+            raise SignSpeakError(
+                "SIGN_SPEAK_API_KEY no configurada. Revisa tu archivo .env."
+            )
+        if self._client is None or self._client.is_closed:
             self._client = httpx.AsyncClient(
                 base_url=self.base_url,
                 headers={
                     "Authorization": f"Bearer {self.api_key}",
                     "Content-Type": "application/json",
                 },
+                timeout=30.0,
             )
         return self._client
 
     async def create_generation(
         self,
         text: str,
-        model: str = "iris-5",
-        avatar: str = "default",
-        plain: bool = False,
+        *,
+        model: str = "slg.3.md",
+        avatar: str = "default-female",
     ) -> dict[str, Any]:
-        """Crea una nueva generación de avatar en Sign-Speak."""
+        """Crea una generación y devuelve la respuesta inicial (202 queued)."""
         client = await self._get_client()
         resp = await client.post(
             "/sign/generations",
