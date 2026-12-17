@@ -6,6 +6,7 @@ Fusión: diseño local (store.py, limiter.py) + estructura app/ del proxy.
 import time
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+import httpx
 
 from app.config import settings, get_allowed_origins
 from app.models import SignRequest, JobResponse, JobStatus
@@ -21,29 +22,27 @@ app = FastAPI(title="SignRead Proxy", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_allowed_origins(),
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
+    allow_credentials=False,
 )
 
 
 def _client_ip(request: Request) -> str:
-    """Extrae la IP del cliente, considerando proxies."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    xff = request.headers.get("x-forwarded-for")
+    if xff:
+        return xff.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
 
 
 @app.post("/api/sign", response_model=JobResponse)
-async def post_sign(request: Request, payload: SignRequest):
-    """Crea un job de generación de avatar. Si está en caché, responde directo."""
+async def create_sign(req: SignRequest, request: Request):
+    """Recibe texto y devuelve un job_id. Si hay caché, retorna video_url inmediatamente."""
     start = time.time()
     ip = _client_ip(request)
-    text_normalized = payload.text.strip()
-    key_hash = clave(text_normalized, payload.plain)
+    key_hash = clave(req.text, req.plain)
 
-    # 1. Consultar caché (hit evita llamada a Sign-Speak y rate limit)
+    # 1. Caché primero — hit inmediato, sin rate limit ni llamada upstream
     hit = cache_get(key_hash)
     if hit:
         job_id = jobs_module.create(
@@ -76,24 +75,23 @@ async def post_sign(request: Request, payload: SignRequest):
     # 3. Llamar a Sign-Speak
     client = SignSpeakClient()
     try:
-        resultado = await client.create_generation(
-            text=payload.text,
-            model="iris-5",
-            avatar="default",
-            plain=payload.plain,
+        upstream = await client.create_generation(
+            req.text,
+            model="slg.3.md",
+            avatar="default-female",
         )
-    except SignSpeakError as exc:
+        upstream_id = upstream.get("id")
+    except (SignSpeakError, httpx.HTTPError) as exc:
         raise HTTPException(status_code=502, detail=str(exc))
     finally:
         await client.close()
 
-    generation_id = resultado.get("id") or resultado.get("generation_id")
     job_id = jobs_module.create(
         status="pending",
+        upstream_id=upstream_id,
         hash_value=key_hash,
         ip=ip,
         cached=False,
-        upstream_id=generation_id,
     )
     latency_ms = (time.time() - start) * 1000
     log_job(
@@ -103,7 +101,6 @@ async def post_sign(request: Request, payload: SignRequest):
         latency_ms=latency_ms,
         status="pending",
         ip=ip,
-        extra={"upstream_id": generation_id},
     )
     return JobResponse(job_id=job_id, cached=False, video_url=None)
 
@@ -122,7 +119,7 @@ async def get_sign(job_id: str, request: Request):
         log_job(
             job_id=job_id,
             key_hash=job.get("key_hash"),
-            cache="hit",
+            cache="miss",
             latency_ms=latency_ms,
             status="ready",
             ip=ip,
@@ -145,7 +142,7 @@ async def get_sign(job_id: str, request: Request):
     client = SignSpeakClient()
     try:
         state = await client.check_job(job["upstream_id"])
-    except SignSpeakError as exc:
+    except (SignSpeakError, httpx.HTTPError) as exc:
         raise HTTPException(status_code=502, detail=str(exc))
     finally:
         await client.close()
