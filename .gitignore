@@ -1,0 +1,42 @@
+# --- Configuración sensible ---
+.env
+.env.local
+.env.*.local
+
+# --- Base de datos y caché ---
+*.db
+*.sqlite
+*.sqlite3
+proxy.db
+sign_cache.db
+
+# --- Python cache ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# --- Entornos virtuales ---
+.venv/
+venv/
+env/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Sistema ---
+.DS_Store
+Thumbs.db
+
+# --- Residuos del paquete (no entregables) ---
+github_upload_content.txt
+*.7z
+*.zip
+*.tar.gz

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignRead — Sign Language Demo for Judges</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 24px; background: #f5f7fa; color: #111; }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    h1 { font-size: 20px; margin: 0; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 600; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #334155; }
+    textarea { width: 100%; min-height: 120px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; resize: vertical; font-family: inherit; }
+    .options { margin: 16px 0; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #475569; }
+    button.primary { background: #0ea5e9; color: #fff; border: none; border-radius: 8px; padding: 10px 20px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { margin-top: 16px; font-size: 14px; color: #64748b; min-height: 20px; }
+    .error { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px; margin-top: 12px; display: none; }
+    .result { margin-top: 16px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; background: #f8fafc; display: none; }
+    .result h3 { margin: 0 0 12px 0; font-size: 16px; color: #334155; }
+    .result p { margin: 0 0 12px 0; font-size: 15px; word-break: break-word; }
+    .video-wrap { margin-top: 12px; }
+    video { width: 100%; max-width: 480px; border-radius: 8px; background: #000; display: block; }
+    a.video-link { display: inline-block; margin-top: 10px; color: #0ea5e9; text-decoration: none; font-size: 14px; }
+    a.video-link:hover { text-decoration: underline; }
+    .muted { color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="chip">SignRead Proxy · Demo for Judges</div>
+      <h1>SignRead — Sign Language Demo</h1>
+    </header>
+
+    <div class="card">
+      <label for="text">Text to convert into sign language</label>
+      <textarea id="text" placeholder="Type the sentence you want signed…"></textarea>
+
+      <div class="options">
+        <input type="checkbox" id="plain" />
+        <label for="plain">Plain text (no glosses)</label>
+      </div>
+
+      <button class="primary" id="signBtn">Sign</button>
+      <div id="status" class="status"></div>
+      <div id="error" class="error"></div>
+
+      <div id="result" class="result">
+        <h3>Result</h3>
+        <p id="resultText"></p>
+        <div class="video-wrap" id="videoWrap"></div>
+        <a id="videoLink" class="video-link" target="_blank" rel="noopener noreferrer">Open signed video</a>
+      </div>
+      <p class="muted" id="hint">POST /api/sign → GET /api/sign/{job_id} · Backend: http://localhost:8003</p>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND = "http://localhost:8003";
+    const textEl = document.getElementById("text");
+    const plainEl = document.getElementById("plain");
+    const signBtn = document.getElementById("signBtn");
+    const statusEl = document.getElementById("status");
+    const errorEl = document.getElementById("error");
+    const resultEl = document.getElementById("result");
+    const resultTextEl = document.getElementById("resultText");
+    const videoWrap = document.getElementById("videoWrap");
+    const videoLink = document.getElementById("videoLink");
+
+    function setStatus(msg) { statusEl.textContent = msg; }
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+      resultEl.style.display = "none";
+      signBtn.disabled = false;
+    }
+    function clearError() { errorEl.style.display = "none"; }
+
+    async function poll(jobId) {
+      let attempts = 0;
+      const maxAttempts = 80; // ~2 minutes at 1.5s
+      while (attempts < maxAttempts) {
+        attempts++;
+        const res = await fetch(`${BACKEND}/api/sign/${jobId}`);
+        if (!res.ok) {
+          if (res.status === 404) { showError("Job not found (404)."); return; }
+          if (res.status === 502) { showError("Sign service unavailable (502). Try again later."); return; }
+          showError(`Unexpected error (${res.status}).`);
+          return;
+        }
+        const data = await res.json();
+        if (data.status === "ready") {
+          setStatus("Ready.");
+          resultTextEl.textContent = data.text || "";
+          resultEl.style.display = "block";
+          if (data.video_url) {
+            videoWrap.innerHTML = `<video controls src="${data.video_url}" autoplay playsinline></video>`;
+            videoLink.href = data.video_url;
+            videoLink.style.display = "inline-block";
+          } else {
+            videoWrap.innerHTML = "<p class='muted'>Video URL not available yet.</p>";
+            videoLink.style.display = "none";
+          }
+          signBtn.disabled = false;
+          return;
+        }
+        if (data.status === "error") {
+          showError("The signing job failed on the backend.");
+          signBtn.disabled = false;
+          return;
+        }
+        setStatus("Processing… (" + data.status + ")");
+        await new Promise(r => setTimeout(r, 1500));
+      }
+      showError("The job is taking too long. Please try again.");
+      signBtn.disabled = false;
+    }
+
+    signBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      clearError();
+      resultEl.style.display = "none";
+      videoWrap.innerHTML = "";
+      const text = textEl.value.trim();
+      if (!text) { showError("Please enter some text."); return; }
+      signBtn.disabled = true;
+      setStatus("Creating signing job…");
+
+      try {
+        const res = await fetch(`${BACKEND}/api/sign`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, plain: plainEl.checked }),
+        });
+        if (res.status === 429) {
+          const ra = res.headers.get("Retry-After") || "unknown";
+          showError(`Rate limit exceeded (429). Try again in ${ra} seconds.`);
+          signBtn.disabled = false;
+          return;
+        }
+        if (res.status === 502) { showError("Sign service unavailable (502). Try again later."); signBtn.disabled = false; return; }
+        if (!res.ok) { showError(`Error ${res.status} creating job.`); signBtn.disabled = false; return; }
+        const data = await res.json();
+        if (data.cached && data.video_url) {
+          setStatus("Ready (from cache).");
+          resultTextEl.textContent = text;
+          resultEl.style.display = "block";
+          videoWrap.innerHTML = `<video controls src="${data.video_url}" autoplay playsinline></video>`;
+          videoLink.href = data.video_url;
+          videoLink.style.display = "inline-block";
+          signBtn.disabled = false;
+          return;
+        }
+        await poll(data.job_id);
+      } catch (err) {
+        showError("Network error: " + err.message);
+        signBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

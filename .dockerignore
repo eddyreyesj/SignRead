@@ -1,0 +1,20 @@
+# No incluir en la imagen de Docker
+.env
+.env.local
+.env.*.local
+.gitignore
+.git/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+.coverage
+htmlcov/
+.github_upload_content.txt
+*.7z
+*.zip
+*.tar.gz
+README.md
+tests/
