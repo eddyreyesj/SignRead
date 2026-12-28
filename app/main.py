@@ -1070,6 +1070,35 @@ async def get_sign(job_id: str, request: Request):
 
 _DEMO_PATH = Path(__file__).resolve().parent.parent / "demo.html"
 _JUDGES_ZIP_PATH = Path(__file__).resolve().parent.parent / "signread-judges.zip"
+_AVATAR_VIDEO_PATH = Path(__file__).resolve().parent.parent / "avatar.mp4"
+_AVATAR_POSTER_PATH = Path(__file__).resolve().parent.parent / "avatar-poster.png"
+
+
+def _serve_asset(path: Path, media_type: str):
+    """Sirve un asset binario, con respaldo base64 para repos de solo texto."""
+    headers = {"Cache-Control": "public, max-age=86400"}
+    if path.exists():
+        return FileResponse(path, media_type=media_type, headers=headers)
+    b64_path = path.with_name(path.name + ".b64")
+    if b64_path.exists():
+        return Response(
+            content=base64.b64decode(b64_path.read_text(encoding="ascii")),
+            media_type=media_type,
+            headers=headers,
+        )
+    raise HTTPException(status_code=404, detail="Asset not available.")
+
+
+@app.get("/assets/avatar.mp4")
+async def avatar_video():
+    """Video real del avatar firmando, en bucle en la landing."""
+    return _serve_asset(_AVATAR_VIDEO_PATH, "video/mp4")
+
+
+@app.get("/assets/avatar-poster.png")
+async def avatar_poster():
+    """Fotograma del avatar: poster del video y modo reduced-motion."""
+    return _serve_asset(_AVATAR_POSTER_PATH, "image/png")
 
 
 @app.get("/download/signread-judges.zip")

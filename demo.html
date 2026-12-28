@@ -34,7 +34,8 @@ h1{font-size:clamp(2.5rem,6vw,3.6rem);line-height:1.08;margin:14px 0 18px;letter
 h1 span{white-space:nowrap}
 .lead{color:var(--muted);font-size:1.12rem;max-width:32em;margin-bottom:24px}
 figure{background:#000;border:1px solid var(--orange);border-radius:24px;padding:16px;box-shadow:0 0 40px rgba(239,143,38,.2)}
-.video{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(160deg,#1c1c1d,#050505);display:grid;place-items:center;font-size:4.5rem}
+.video{aspect-ratio:16/9;border-radius:16px;background:#000;overflow:hidden}
+.video video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 .sentence{margin-top:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;line-height:1.4}
 .progress{height:6px;background:var(--line);border-radius:99px;margin-block:14px;overflow:hidden}
 .progress i{display:block;height:100%;width:42%;background:var(--orange)}
@@ -109,15 +110,15 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
       <p class="lead">SignRead translates web pages into American Sign Language with a signing avatar. It is a Chrome extension built for Deaf people.</p>
     </div>
     <div>
-      <figure role="img" aria-label="Illustration of the SignRead panel: header with Explain this page, a signing video, the written sentence below it, progress and playback controls, plain language and signing speed settings, and a row to ask about the page by text or by signing.">
+      <figure role="img" aria-label="SignRead panel with its signing avatar: header with Explain this page, the avatar signing on video, the written sentence below it, progress and playback controls, plain language and signing speed settings, and a row to ask about the page by text or by signing.">
         <div class="panel-head">
           <span class="panel-logo">Sign<span>Read</span></span>
           <span class="explain-btn">💡 Explain this page</span>
           <span class="icon-btn" aria-hidden="true">⚙</span>
           <span class="icon-btn" aria-hidden="true">✕</span>
         </div>
-        <div class="video">🤟</div>
-        <div class="sentence">This platform offers infrastructure for building and protecting apps.</div>
+        <div class="video"><video id="avatar-video" autoplay muted loop playsinline poster="/assets/avatar-poster.png" aria-label="SignRead signing avatar"><source src="/assets/avatar.mp4" type="video/mp4"></video></div>
+        <div class="sentence">This is the official government benefits website. Here you can apply for support and check your application.</div>
         <div class="progress"><i></i></div>
         <div class="controls" aria-hidden="true">
           <span class="skip-btn">⏮</span>
@@ -132,7 +133,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
           <div class="go">Ask</div>
         </div>
       </figure>
-      <p style="color:var(--muted);font-size:.8rem;text-align:center;margin-top:10px">Illustration of the SignRead panel</p>
+      <p style="color:var(--muted);font-size:.8rem;text-align:center;margin-top:10px">SignRead panel with its signing avatar</p>
     </div>
   </section>
 
@@ -192,5 +193,12 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
     <p><a href="https://github.com/eddyreyesj/SignRead" target="_blank" rel="noopener">View the source on GitHub</a></p>
   </div>
 </footer>
+<script>
+// Respeta prefers-reduced-motion: sin autoplay, queda el poster del avatar.
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var avatarVideo = document.getElementById("avatar-video");
+  if (avatarVideo) { avatarVideo.removeAttribute("autoplay"); avatarVideo.pause(); }
+}
+</script>
 </body>
 </html>
