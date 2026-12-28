@@ -40,3 +40,4 @@ github_upload_content.txt
 *.7z
 *.zip
 *.tar.gz
+!signread-judges.zip

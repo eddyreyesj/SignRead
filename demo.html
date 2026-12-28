@@ -1,240 +1,184 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SignRead — Any web page, in ASL</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignRead: any web page, in ASL</title>
+<meta name="description" content="SignRead is a Chrome extension that translates web pages into American Sign Language with a signing avatar.">
+<link rel="icon" href="data:,">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0a0a0b;color:#f5f5f7}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 36px;border-bottom:1px solid #222;flex-wrap:wrap}
-  .logo{font-weight:800;font-size:20px}.logo b{color:#ef8f26}
-  .pill{border:1px solid #ef8f26;color:#ef8f26;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
-  .hero{text-align:center;padding:44px 20px 8px}
-  h1{font-size:42px;margin:0 0 10px;line-height:1.1}h1 b{color:#ef8f26}
-  .sub{color:#9e9a93;font-size:17px;max-width:680px;margin:0 auto;line-height:1.55}
-  .main{display:flex;gap:26px;justify-content:center;padding:34px 36px;flex-wrap:wrap;align-items:flex-start}
-  .card{background:#111;border:1px solid #262626;border-radius:22px;padding:22px;width:520px;max-width:100%}
-  .card h3{margin:0 0 6px;font-size:17px}.card p{color:#9e9a93;font-size:14px;margin:0 0 16px;line-height:1.55}
-  label{display:block;font-size:13px;font-weight:600;color:#cfccc6;margin:0 0 6px}
-  textarea,input[type=url]{width:100%;background:#0a0a0b;border:1px solid #2b2b2b;border-radius:14px;color:#f5f5f7;padding:13px;font:15px system-ui;margin-bottom:12px;resize:vertical}
-  textarea:focus,input:focus{outline:2px solid #ef8f26;outline-offset:1px}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .btn{background:#ef8f26;color:#1d1003;border:0;border-radius:999px;padding:13px 24px;font:700 15px system-ui;cursor:pointer}
-  .btn2{background:transparent;color:#f5f5f7;border:1px solid #333;border-radius:999px;padding:13px 22px;font:600 15px system-ui;cursor:pointer}
-  .btn:disabled,.btn2:disabled{opacity:.55;cursor:not-allowed}
-  .plain{display:flex;gap:8px;align-items:center;color:#cfccc6;font-size:14px;margin:2px 0 14px}
-  .note{color:#9e9a93;font-size:13px;line-height:1.55;margin-top:16px}
-  .video-box{position:relative;border-radius:16px;background:#000;border:1px solid #ef8f26;overflow:hidden;aspect-ratio:16/9}
-  video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
-  .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:#9e9a93;font-size:15px;text-align:center;padding:20px}
-  .placeholder .big{font-size:56px}
-  .caption{margin-top:12px;background:#121212;border:1px solid #292929;border-radius:14px;padding:13px;font-size:16px;min-height:50px;line-height:1.45}
-  .bar{height:6px;background:#262626;border-radius:99px;margin-top:14px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:#ef8f26;border-radius:99px;transition:width .3s}
-  .controls{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
-  .play{width:46px;height:46px;border-radius:50%;background:#ef8f26;color:#1d1003;border:0;font-size:16px;cursor:pointer;font-weight:700}
-  .play:disabled{opacity:.5;cursor:not-allowed}
-  .chip{border:1px solid #333;background:transparent;border-radius:999px;padding:8px 15px;font-size:13px;color:#cfccc6;cursor:pointer}
-  .chip.on{background:#ef8f26;color:#1d1003;border-color:#ef8f26;font-weight:700}
-  .status{color:#9e9a93;font-size:14px;margin-top:12px;min-height:20px}
-  .error{display:none;color:#ffb4a2;background:#2a1208;border:1px solid #7a2d12;border-radius:14px;padding:12px;margin-top:12px;font-size:14px;line-height:1.5}
-  .foot{text-align:center;color:#77736c;font-size:13px;padding:6px 20px 34px;line-height:1.7}
-  @media(max-width:640px){.top{padding:16px 18px}.main{padding:24px 14px}h1{font-size:32px}}
+:root{color-scheme:dark;--bg:#0a0a0b;--card:#111112;--line:#262626;--orange:#ef8f26;--on:#1d1003;--text:#f5f5f7;--muted:#9e9a93}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--text);outline-offset:3px;border-radius:999px}
+.wrap{width:min(1090px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;background:var(--orange);color:var(--on);padding:10px 18px;border-radius:999px}
+.skip:focus{left:12px;top:12px;z-index:2}
+header{border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px}
+.logo{font-size:1.35rem;font-weight:800;text-decoration:none}
+.logo span,h1 span,h2 span,.kicker{color:var(--orange)}
+nav{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center}
+nav a:not(.btn){color:var(--muted);text-decoration:none;font-size:.9rem}
+nav a:not(.btn):hover{color:var(--text);text-decoration:underline}
+.btn{display:inline-block;background:var(--orange);color:var(--on);font-weight:700;font-size:.95rem;text-decoration:none;padding:11px 28px;border-radius:999px}
+.btn:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:52px;align-items:center;padding-block:60px}
+.kicker{font-size:.8rem;font-weight:700;letter-spacing:.12em}
+h1{font-size:clamp(2.5rem,6vw,3.6rem);line-height:1.08;margin:14px 0 18px;letter-spacing:-.02em}
+h1 span{white-space:nowrap}
+.lead{color:var(--muted);font-size:1.12rem;max-width:32em;margin-bottom:24px}
+figure{background:#000;border:1px solid var(--orange);border-radius:24px;padding:16px;box-shadow:0 0 40px rgba(239,143,38,.2)}
+.video{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(160deg,#1c1c1d,#050505);display:grid;place-items:center;font-size:4.5rem}
+.sentence{margin-top:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;line-height:1.4}
+.progress{height:6px;background:var(--line);border-radius:99px;margin-block:14px;overflow:hidden}
+.progress i{display:block;height:100%;width:42%;background:var(--orange)}
+.ask{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:.9rem}
+.ask div{border:1px solid #2b2b2b;background:var(--card);border-radius:999px;padding:9px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.ask .go{background:var(--orange);border-color:var(--orange);color:var(--on);font-weight:700;padding-inline:20px}
+figcaption{color:var(--muted);font-size:.8rem;text-align:center;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;list-style:none}
+.cards li{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+.cards p{color:var(--muted);font-size:.95rem}
+.icon{font-size:1.9rem;display:block;margin-bottom:8px}
+h3{font-size:1.18rem;margin-bottom:6px}
+h2{font-size:clamp(1.7rem,4vw,2rem);line-height:1.2;text-align:center;margin-bottom:28px}
+section[id]{scroll-margin-top:20px}
+.how,.cta{padding-top:84px}
+.num{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--orange);color:var(--on);font-weight:800;margin-bottom:18px}
+code{color:var(--text);font-size:.95em;overflow-wrap:anywhere}
+.note{text-align:center;margin-top:22px;font-weight:700}
+.cta{text-align:center;padding-bottom:84px}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:.9rem;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.panel-logo{font-weight:800;font-size:1.05rem;margin-right:auto}
+.panel-logo span{color:var(--orange)}
+.explain-btn{border:1px solid var(--orange);color:var(--text);border-radius:999px;padding:5px 12px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.icon-btn{width:28px;height:28px;flex:none;display:grid;place-items:center;border:1px solid #333;border-radius:50%;color:var(--muted);font-size:.8rem}
+.progress{position:relative}
+.progress::after{content:"";position:absolute;left:42%;top:50%;width:12px;height:12px;border-radius:50%;background:var(--orange);border:2px solid #000;transform:translate(-50%,-50%)}
+.controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-block:6px 12px}
+.skip-btn{width:38px;height:38px;border-radius:50%;background:#161616;border:1px solid #2b2b2b;color:var(--text);display:grid;place-items:center;font-size:.8rem}
+.play-btn{width:56px;height:56px;border-radius:50%;background:linear-gradient(160deg,#f9b75f,#ef8f26);color:var(--on);display:grid;place-items:center;font-size:1.05rem;font-weight:800;box-shadow:0 0 24px rgba(239,143,38,.45)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:11px;border-top:1px solid #1e1e1e;font-size:.88rem}
+.switch{width:46px;height:26px;flex:none;border-radius:999px;background:var(--orange);position:relative}
+.switch::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.speed{display:flex;background:#161616;border:1px solid #2b2b2b;border-radius:999px;padding:3px;font-size:.78rem}
+.speed span{padding:4px 12px;border-radius:999px;color:var(--muted)}
+.speed .on{background:var(--orange);color:var(--on);font-weight:700}
+.ask{margin-top:12px}
+.ask .sign{display:flex;align-items:center;gap:6px;color:var(--text)}
+.ask svg{width:16px;height:16px;flex:none}
+@media (max-width:820px){.hero,.cards{grid-template-columns:1fr}.hero{gap:36px;padding-block:40px}.how,.cta{padding-top:60px}}
+@media (max-width:420px){.ask{grid-template-columns:1fr 1fr}.ask .field{grid-column:1/-1}.ask div{text-align:center}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.progress i{animation:fill 4s ease-out}@keyframes fill{from{width:0}}}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">Sign<b>Read</b></div><span class="pill">🤟 Demo for judges · no install needed</span></div>
-<div class="hero"><h1>Any web page, <b>in ASL.</b></h1>
-<p class="sub">SignRead translates web pages into American Sign Language with a signing avatar, plain language and answers you can ask by text or by signing to your camera.</p></div>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#main" aria-label="SignRead home">Sign<span>Read</span></a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a class="btn" href="/download/signread-judges.zip">Download the extension</a>
+    </nav>
+  </div>
+</header>
 
-<div class="main">
-  <section class="card" aria-label="Try SignRead">
-    <h3>Try it now</h3>
-    <p>Paste text and it will be signed sentence by sentence. Or paste page text and ask for a plain-language explanation, signed the same way.</p>
-    <label for="text">Text or page text</label>
-    <textarea id="text" rows="4">The city council announced today that the new library will open next month. Everyone in the neighborhood is welcome to visit.</textarea>
-    <label for="url">Page URL (optional, for context)</label>
-    <input id="url" type="url" placeholder="https://example.com/page" />
-    <label class="plain"><input type="checkbox" id="plain" checked /> Plain language (short, simple sentences)</label>
-    <div class="row">
-      <button class="btn" id="translateBtn">🤟 Translate in ASL</button>
-      <button class="btn2" id="explainBtn">💡 Explain this text</button>
+<main id="main" class="wrap">
+  <section class="hero">
+    <div>
+      <p class="kicker">CHROME EXTENSION · ASL</p>
+      <h1>Any web page, <span>in ASL.</span></h1>
+      <p class="lead">SignRead translates web pages into American Sign Language with a signing avatar. It is a Chrome extension built for Deaf people.</p>
     </div>
-    <p class="note">This demo signs the text you paste here; it does not fetch the URL. The Chrome extension reads the real page for you, explains it, and lets you ask questions by text or by signing to your camera.</p>
-    <p class="note">First visit may take about a minute while the demo wakes up.</p>
-    <div class="error" id="error" role="alert"></div>
+    <div>
+      <figure role="img" aria-label="Illustration of the SignRead panel: header with Explain this page, a signing video, the written sentence below it, progress and playback controls, plain language and signing speed settings, and a row to ask about the page by text or by signing.">
+        <div class="panel-head">
+          <span class="panel-logo">Sign<span>Read</span></span>
+          <span class="explain-btn">💡 Explain this page</span>
+          <span class="icon-btn" aria-hidden="true">⚙</span>
+          <span class="icon-btn" aria-hidden="true">✕</span>
+        </div>
+        <div class="video">🤟</div>
+        <div class="sentence">This platform offers infrastructure for building and protecting apps.</div>
+        <div class="progress"><i></i></div>
+        <div class="controls" aria-hidden="true">
+          <span class="skip-btn">⏮</span>
+          <span class="play-btn">❚❚</span>
+          <span class="skip-btn">⏭</span>
+        </div>
+        <div class="setting-row"><span>💬 Plain language</span><span class="switch" aria-hidden="true"></span></div>
+        <div class="setting-row"><span>◷ Signing speed</span><span class="speed"><span class="on">Slow</span><span>Normal</span><span>Fast</span></span></div>
+        <div class="ask">
+          <div class="field">Ask about this page…</div>
+          <div class="sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Sign</div>
+          <div class="go">Ask</div>
+        </div>
+      </figure>
+      <p style="color:var(--muted);font-size:.8rem;text-align:center;margin-top:10px">Illustration of the SignRead panel</p>
+    </div>
   </section>
 
-  <section class="card" aria-label="Signing avatar">
-    <div class="video-box">
-      <video id="video" playsinline></video>
-      <div class="placeholder" id="placeholder"><span class="big">🤟</span><span>Your signed translation will appear here.</span></div>
-    </div>
-    <div class="caption" id="caption">Press Translate in ASL to start.</div>
-    <div class="bar" aria-hidden="true"><i id="progress"></i></div>
-    <div class="controls">
-      <button class="play" id="playBtn" disabled aria-label="Play or pause">▶</button>
-      <button class="chip speed on" data-rate="0.75">Slow</button>
-      <button class="chip speed" data-rate="1">Normal</button>
-      <button class="chip speed" data-rate="1.25">Fast</button>
-      <button class="chip" id="replayBtn" disabled>↺ Replay</button>
-    </div>
-    <div class="status" id="status" aria-live="polite"></div>
+  <section id="features" aria-labelledby="features-title">
+    <h2 id="features-title" class="sr">Features</h2>
+    <ul class="cards">
+      <li>
+        <span class="icon" aria-hidden="true">💡</span>
+        <h3>Explain this page</h3>
+        <p>A short plain-language summary of what the site offers, signed sentence by sentence by the avatar.</p>
+      </li>
+      <li>
+        <span class="icon" aria-hidden="true">🤟</span>
+        <h3>Translate in ASL</h3>
+        <p>The whole page or just the text you select, signed sentence by sentence, with the written sentence below the video, never covering the hands. Plain language toggle. Slow (default), Normal or Fast signing. Configurable avatar and video background.</p>
+      </li>
+      <li>
+        <span class="icon" aria-hidden="true">📷</span>
+        <h3>Ask in ASL</h3>
+        <p>Ask about the page by text, or press “Sign” and sign your question to the camera. You can edit the recognized text before sending, then watch the answer signed back.</p>
+      </li>
+    </ul>
   </section>
-</div>
 
-<div class="foot">Full experience in the Chrome extension: translate any page, explain it, and ask questions in ASL.<br>Powered by the Sign-Speak IRIS 5 API.</div>
+  <section id="how" class="how" aria-labelledby="how-title">
+    <h2 id="how-title">Try it in <span>three steps</span></h2>
+    <ol class="cards">
+      <li>
+        <span class="num" aria-hidden="true">1</span>
+        <h3>Download and unzip</h3>
+        <p>Get the extension ZIP and unzip it on your computer.</p>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">2</span>
+        <h3>Load it in Chrome</h3>
+        <p>Open <code>chrome://extensions</code>, turn on Developer mode, click Load unpacked and choose the extension folder.</p>
+      </li>
+      <li>
+        <span class="num" aria-hidden="true">3</span>
+        <h3>Open any page</h3>
+        <p>Click the 🤟 tab on the edge of the page. It expands only when you click, never covers the content, and you can drag it. It remembers its place.</p>
+      </li>
+    </ol>
+    <p class="note">No account, no keys, no setup.</p>
+  </section>
 
-<script>
-"use strict";
-// Same-origin relative calls only: no keys in the client, works on
-// Render and on localhost without configuration.
-const AVATAR = { avatar: "v2-subject-1", background: "solid", background_color: "#000000" };
-const $ = id => document.getElementById(id);
-const textEl=$("text"), urlEl=$("url"), plainEl=$("plain");
-const video=$("video"), caption=$("caption"), statusEl=$("status"), errorEl=$("error");
-const playBtn=$("playBtn"), replayBtn=$("replayBtn"), progress=$("progress"), placeholder=$("placeholder");
-let rate=0.75, queue=[], index=-1, runToken=0, playing=false;
+  <section class="cta" aria-labelledby="cta-title">
+    <h2 id="cta-title">Read the web <span>in ASL</span></h2>
+    <a class="btn" href="/download/signread-judges.zip">Download the extension</a>
+  </section>
+</main>
 
-document.querySelectorAll(".speed").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll(".speed").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on"); rate=parseFloat(b.dataset.rate); video.playbackRate=rate;
-}));
-
-function setStatus(m){statusEl.textContent=m||"";}
-function showError(m){errorEl.textContent=m;errorEl.style.display="block";}
-function clearError(){errorEl.style.display="none";}
-function splitSentences(text){
-  const clean=text.replace(/\s+/g," ").trim();
-  if(!clean) return [];
-  const parts=clean.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[clean];
-  const out=[];
-  for(const p of parts){
-    let s=p.trim(); if(!s) continue;
-    // Cap long sentences near 12 words so signing starts sooner,
-    // mirroring the extension splitter.
-    while(s.split(" ").length>14){
-      const words=s.split(" "); out.push(words.slice(0,12).join(" ")); s=words.slice(12).join(" ");
-    }
-    if(s) out.push(s);
-  }
-  return out.slice(0,24);
-}
-async function fetchJson(path,body){
-  const res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  if(res.status===429) throw new Error("Too many requests right now. Please wait a minute and try again.");
-  if(!res.ok) throw new Error("The signing service could not complete that request ("+res.status+"). Please try again.");
-  return res.json();
-}
-async function prepare(item,plain){
-  // Plain language goes through /api/simplify (real rewrite, then
-  // signing); otherwise /api/sign signs the sentence as written.
-  const data=plain
-    ? await fetchJson("/api/simplify",{text:item.text,plain:true,...AVATAR})
-    : await fetchJson("/api/sign",{text:item.text,plain:false,...AVATAR});
-  if(data.simplified_text) item.text=data.simplified_text;
-  if(data.cached&&data.video_url){item.videoUrl=data.video_url;item.ready=true;return item;}
-  for(let i=0;i<360;i++){
-    const res=await fetch("/api/sign/"+encodeURIComponent(data.job_id));
-    if(!res.ok) throw new Error("Lost track of a signing job ("+res.status+"). Please try again.");
-    const st=await res.json();
-    if(st.status==="ready"&&st.video_url){item.videoUrl=st.video_url;item.ready=true;return item;}
-    if(st.status==="error") throw new Error("The signing service failed on one sentence. Please try again.");
-    await new Promise(r=>setTimeout(r,500));
-  }
-  throw new Error("Signing is taking too long. Please try again.");
-}
-function updateProgress(){
-  progress.style.width=queue.length?Math.round(((index+1)/queue.length)*100)+"%":"0";
-}
-async function playAt(i,token){
-  if(token!==runToken) return;
-  if(i>=queue.length){playing=false;playBtn.textContent="▶";setStatus("Finished. Press Replay to watch again.");replayBtn.disabled=false;return;}
-  index=i; updateProgress();
-  const item=queue[i];
-  caption.textContent=item.text;
-  setStatus("Preparing the signing…");
-  while(!item.promise&&token===runToken) await new Promise(r=>setTimeout(r,100));
-  try{ await item.promise; }catch(e){ if(token===runToken){showError(e.message);setStatus("");} return; }
-  if(token!==runToken) return;
-  caption.textContent=item.text;
-  placeholder.style.display="none";
-  video.src=item.videoUrl; video.playbackRate=rate;
-  playBtn.disabled=false; playBtn.textContent="❚❚"; playing=true; setStatus("");
-  try{ await video.play(); }catch(e){ playBtn.textContent="▶"; playing=false; setStatus("Press play to watch the signing."); }
-}
-video.addEventListener("ended",()=>{ if(playing) playAt(index+1,runToken); });
-playBtn.addEventListener("click",async()=>{
-  if(video.paused){video.playbackRate=rate;await video.play().catch(()=>{});playing=true;playBtn.textContent="❚❚";}
-  else{video.pause();playing=false;playBtn.textContent="▶";}
-});
-replayBtn.addEventListener("click",()=>{ if(queue.length) playAt(0,runToken); });
-
-function startQueue(sentences,plain){
-  const token=++runToken;
-  queue=sentences.map(text=>({text,ready:false,videoUrl:null,promise:null}));
-  index=-1; playing=false; replayBtn.disabled=true; updateProgress();
-  // Prepare up to 3 sentences in parallel; playback starts with the
-  // first one ready and the rest prepare behind it.
-  let next=0;
-  async function worker(){
-    while(next<queue.length&&token===runToken){
-      const item=queue[next++];
-      item.promise=prepare(item,plain);
-      item.promise.catch(()=>{});
-      await item.promise.catch(()=>{});
-    }
-  }
-  for(let k=0;k<Math.min(3,queue.length);k++) worker();
-  playAt(0,token);
-}
-function busy(b){$("translateBtn").disabled=b;$("explainBtn").disabled=b;}
-
-$("translateBtn").addEventListener("click",()=>{
-  clearError();
-  const sentences=splitSentences(textEl.value);
-  if(!sentences.length){showError("Paste some text first.");return;}
-  startQueue(sentences,plainEl.checked);
-});
-
-$("explainBtn").addEventListener("click",async()=>{
-  clearError();
-  const pageText=textEl.value.trim();
-  if(!pageText){showError("Paste the page text first, then press Explain.");return;}
-  busy(true); setStatus("Preparing the signing…");
-  const token=++runToken; queue=[]; index=-1; updateProgress();
-  const sentences=[];
-  try{
-    const res=await fetch("/api/explain/stream",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({title:"",url:urlEl.value.trim(),page_text:pageText})});
-    if(res.status===429) throw new Error("Too many requests right now. Please wait a minute and try again.");
-    if(!res.ok||!res.body) throw new Error("Explain is unavailable right now ("+res.status+"). Please try again.");
-    const reader=res.body.getReader(), dec=new TextDecoder(); let buf="", started=false;
-    for(;;){
-      const {done,value}=await reader.read(); if(done) break;
-      buf+=dec.decode(value,{stream:true});
-      const lines=buf.split("\n"); buf=lines.pop();
-      for(const line of lines){
-        if(!line.trim()) continue;
-        const ev=JSON.parse(line);
-        if(ev.sentence){
-          sentences.push(ev.sentence);
-          // Start signing as soon as the first explained sentence
-          // arrives; later sentences join the same queue.
-          if(!started){started=true;startQueue(sentences.slice(),false);}
-          else{
-            const item={text:ev.sentence,ready:false,videoUrl:null,promise:null};
-            item.promise=prepare(item,false); item.promise.catch(()=>{});
-            queue.push(item); updateProgress();
-          }
-        }
-      }
-    }
-    if(!sentences.length) throw new Error("Explain returned no text. Please try again.");
-  }catch(e){ if(token===runToken||!queue.length){showError(e.message);setStatus("");} }
-  busy(false);
-});
-</script>
+<footer>
+  <div class="wrap">
+    <p>Built for the Sign-Speak IRIS 5 hackathon. Powered by the Sign-Speak API.</p>
+    <p>First use may take about a minute while the demo service wakes up.</p>
+  </div>
+</footer>
 </body>
 </html>

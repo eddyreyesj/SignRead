@@ -12,6 +12,8 @@ COPY app app/
 COPY cache cache/
 COPY rate_limit rate_limit/
 COPY demo.html .
+COPY signread-judges.zip .
+COPY signread-judges.zip.b64 .
 
 # Puerto del servicio: el host lo inyecta en PORT (Render: 10000);
 # en local, sin PORT, se usa 8003.

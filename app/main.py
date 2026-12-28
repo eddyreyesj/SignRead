@@ -4,13 +4,14 @@ Fusión: diseño local (store.py, limiter.py) + estructura app/ del proxy.
 """
 
 import asyncio
+import base64
 import json
 import os
 import re
 import time
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 import httpx
 from pathlib import Path
 
@@ -1068,6 +1069,29 @@ async def get_sign(job_id: str, request: Request):
 
 
 _DEMO_PATH = Path(__file__).resolve().parent.parent / "demo.html"
+_JUDGES_ZIP_PATH = Path(__file__).resolve().parent.parent / "signread-judges.zip"
+
+
+@app.get("/download/signread-judges.zip")
+async def download_judges_zip():
+    """ZIP de la extensión para jueces (sin claves ni configuración)."""
+    if _JUDGES_ZIP_PATH.exists():
+        return FileResponse(
+            _JUDGES_ZIP_PATH,
+            media_type="application/zip",
+            filename="signread-judges.zip",
+        )
+    # Respaldo: el repo puede llevar el ZIP en base64 (push de solo texto).
+    b64_path = _JUDGES_ZIP_PATH.with_suffix(".zip.b64")
+    if b64_path.exists():
+        return Response(
+            content=base64.b64decode(b64_path.read_text(encoding="ascii")),
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": 'attachment; filename="signread-judges.zip"'
+            },
+        )
+    raise HTTPException(status_code=404, detail="Extension ZIP not available.")
 
 
 @app.get("/", response_class=HTMLResponse)
