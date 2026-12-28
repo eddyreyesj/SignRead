@@ -25,7 +25,7 @@ nav a:not(.btn):hover{color:var(--text);text-decoration:underline}
 .btn{display:inline-block;background:var(--orange);color:var(--on);font-weight:700;font-size:.95rem;text-decoration:none;padding:11px 28px;border-radius:999px}
 .btn:hover{text-decoration:underline}
 .btn.gh{display:inline-flex;align-items:center;gap:8px;background:#161616;color:var(--text);border:1px solid #333;padding:10px 20px}
-.btn.gh svg{width:18px;height:18px;flex:none;fill:currentColor}
+.btn.gh svg{width:16px;height:16px;flex:none;fill:currentColor;display:block}
 footer a{color:var(--text);text-underline-offset:3px}
 footer a:hover{color:var(--orange)}
 .hero{display:grid;grid-template-columns:1.15fr 1fr;gap:52px;align-items:center;padding-block:60px}
@@ -53,6 +53,8 @@ h3{font-size:1.18rem;margin-bottom:6px}
 h2{font-size:clamp(1.7rem,4vw,2rem);line-height:1.2;text-align:center;margin-bottom:28px}
 section[id]{scroll-margin-top:20px}
 .how,.cta{padding-top:84px}
+.how .cards{grid-template-columns:1fr;gap:18px}
+.how .cards li{border-radius:20px;padding:26px 28px}
 .num{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--orange);color:var(--on);font-weight:800;margin-bottom:18px}
 code{color:var(--text);font-size:.95em;overflow-wrap:anywhere}
 .note{text-align:center;margin-top:22px;font-weight:700}
@@ -156,7 +158,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 
   <section id="how" class="how" aria-labelledby="how-title">
     <h2 id="how-title">Try it in <span>three steps</span></h2>
-    <ol class="cards">
+    <ol class="cards steps">
       <li>
         <span class="num" aria-hidden="true">1</span>
         <h3>Download and unzip</h3>
