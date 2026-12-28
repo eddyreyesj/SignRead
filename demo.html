@@ -1,166 +1,240 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SignRead — Sign Language Demo for Judges</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 24px; background: #f5f7fa; color: #111; }
-    .container { max-width: 720px; margin: 0 auto; }
-    header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-    h1 { font-size: 20px; margin: 0; }
-    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 600; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
-    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #334155; }
-    textarea { width: 100%; min-height: 120px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; resize: vertical; font-family: inherit; }
-    .options { margin: 16px 0; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #475569; }
-    button.primary { background: #0ea5e9; color: #fff; border: none; border-radius: 8px; padding: 10px 20px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    button.primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .status { margin-top: 16px; font-size: 14px; color: #64748b; min-height: 20px; }
-    .error { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px; margin-top: 12px; display: none; }
-    .result { margin-top: 16px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; background: #f8fafc; display: none; }
-    .result h3 { margin: 0 0 12px 0; font-size: 16px; color: #334155; }
-    .result p { margin: 0 0 12px 0; font-size: 15px; word-break: break-word; }
-    .video-wrap { margin-top: 12px; }
-    video { width: 100%; max-width: 480px; border-radius: 8px; background: #000; display: block; }
-    a.video-link { display: inline-block; margin-top: 10px; color: #0ea5e9; text-decoration: none; font-size: 14px; }
-    a.video-link:hover { text-decoration: underline; }
-    .muted { color: #64748b; font-size: 13px; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SignRead — Any web page, in ASL</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0a0a0b;color:#f5f5f7}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 36px;border-bottom:1px solid #222;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:20px}.logo b{color:#ef8f26}
+  .pill{border:1px solid #ef8f26;color:#ef8f26;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+  .hero{text-align:center;padding:44px 20px 8px}
+  h1{font-size:42px;margin:0 0 10px;line-height:1.1}h1 b{color:#ef8f26}
+  .sub{color:#9e9a93;font-size:17px;max-width:680px;margin:0 auto;line-height:1.55}
+  .main{display:flex;gap:26px;justify-content:center;padding:34px 36px;flex-wrap:wrap;align-items:flex-start}
+  .card{background:#111;border:1px solid #262626;border-radius:22px;padding:22px;width:520px;max-width:100%}
+  .card h3{margin:0 0 6px;font-size:17px}.card p{color:#9e9a93;font-size:14px;margin:0 0 16px;line-height:1.55}
+  label{display:block;font-size:13px;font-weight:600;color:#cfccc6;margin:0 0 6px}
+  textarea,input[type=url]{width:100%;background:#0a0a0b;border:1px solid #2b2b2b;border-radius:14px;color:#f5f5f7;padding:13px;font:15px system-ui;margin-bottom:12px;resize:vertical}
+  textarea:focus,input:focus{outline:2px solid #ef8f26;outline-offset:1px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{background:#ef8f26;color:#1d1003;border:0;border-radius:999px;padding:13px 24px;font:700 15px system-ui;cursor:pointer}
+  .btn2{background:transparent;color:#f5f5f7;border:1px solid #333;border-radius:999px;padding:13px 22px;font:600 15px system-ui;cursor:pointer}
+  .btn:disabled,.btn2:disabled{opacity:.55;cursor:not-allowed}
+  .plain{display:flex;gap:8px;align-items:center;color:#cfccc6;font-size:14px;margin:2px 0 14px}
+  .note{color:#9e9a93;font-size:13px;line-height:1.55;margin-top:16px}
+  .video-box{position:relative;border-radius:16px;background:#000;border:1px solid #ef8f26;overflow:hidden;aspect-ratio:16/9}
+  video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+  .placeholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;color:#9e9a93;font-size:15px;text-align:center;padding:20px}
+  .placeholder .big{font-size:56px}
+  .caption{margin-top:12px;background:#121212;border:1px solid #292929;border-radius:14px;padding:13px;font-size:16px;min-height:50px;line-height:1.45}
+  .bar{height:6px;background:#262626;border-radius:99px;margin-top:14px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:#ef8f26;border-radius:99px;transition:width .3s}
+  .controls{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .play{width:46px;height:46px;border-radius:50%;background:#ef8f26;color:#1d1003;border:0;font-size:16px;cursor:pointer;font-weight:700}
+  .play:disabled{opacity:.5;cursor:not-allowed}
+  .chip{border:1px solid #333;background:transparent;border-radius:999px;padding:8px 15px;font-size:13px;color:#cfccc6;cursor:pointer}
+  .chip.on{background:#ef8f26;color:#1d1003;border-color:#ef8f26;font-weight:700}
+  .status{color:#9e9a93;font-size:14px;margin-top:12px;min-height:20px}
+  .error{display:none;color:#ffb4a2;background:#2a1208;border:1px solid #7a2d12;border-radius:14px;padding:12px;margin-top:12px;font-size:14px;line-height:1.5}
+  .foot{text-align:center;color:#77736c;font-size:13px;padding:6px 20px 34px;line-height:1.7}
+  @media(max-width:640px){.top{padding:16px 18px}.main{padding:24px 14px}h1{font-size:32px}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="chip">SignRead Proxy · Demo for Judges</div>
-      <h1>SignRead — Sign Language Demo</h1>
-    </header>
+<div class="top"><div class="logo">Sign<b>Read</b></div><span class="pill">🤟 Demo for judges · no install needed</span></div>
+<div class="hero"><h1>Any web page, <b>in ASL.</b></h1>
+<p class="sub">SignRead translates web pages into American Sign Language with a signing avatar, plain language and answers you can ask by text or by signing to your camera.</p></div>
 
-    <div class="card">
-      <label for="text">Text to convert into sign language</label>
-      <textarea id="text" placeholder="Type the sentence you want signed…"></textarea>
-
-      <div class="options">
-        <input type="checkbox" id="plain" />
-        <label for="plain">Plain text (no glosses)</label>
-      </div>
-
-      <button class="primary" id="signBtn">Sign</button>
-      <div id="status" class="status"></div>
-      <div id="error" class="error"></div>
-
-      <div id="result" class="result">
-        <h3>Result</h3>
-        <p id="resultText"></p>
-        <div class="video-wrap" id="videoWrap"></div>
-        <a id="videoLink" class="video-link" target="_blank" rel="noopener noreferrer">Open signed video</a>
-      </div>
-      <p class="muted" id="hint">POST /api/sign → GET /api/sign/{job_id} · Backend: http://localhost:8003</p>
+<div class="main">
+  <section class="card" aria-label="Try SignRead">
+    <h3>Try it now</h3>
+    <p>Paste text and it will be signed sentence by sentence. Or paste page text and ask for a plain-language explanation, signed the same way.</p>
+    <label for="text">Text or page text</label>
+    <textarea id="text" rows="4">The city council announced today that the new library will open next month. Everyone in the neighborhood is welcome to visit.</textarea>
+    <label for="url">Page URL (optional, for context)</label>
+    <input id="url" type="url" placeholder="https://example.com/page" />
+    <label class="plain"><input type="checkbox" id="plain" checked /> Plain language (short, simple sentences)</label>
+    <div class="row">
+      <button class="btn" id="translateBtn">🤟 Translate in ASL</button>
+      <button class="btn2" id="explainBtn">💡 Explain this text</button>
     </div>
-  </div>
+    <p class="note">This demo signs the text you paste here; it does not fetch the URL. The Chrome extension reads the real page for you, explains it, and lets you ask questions by text or by signing to your camera.</p>
+    <p class="note">First visit may take about a minute while the demo wakes up.</p>
+    <div class="error" id="error" role="alert"></div>
+  </section>
 
-  <script>
-    const BACKEND = "http://localhost:8003";
-    const textEl = document.getElementById("text");
-    const plainEl = document.getElementById("plain");
-    const signBtn = document.getElementById("signBtn");
-    const statusEl = document.getElementById("status");
-    const errorEl = document.getElementById("error");
-    const resultEl = document.getElementById("result");
-    const resultTextEl = document.getElementById("resultText");
-    const videoWrap = document.getElementById("videoWrap");
-    const videoLink = document.getElementById("videoLink");
+  <section class="card" aria-label="Signing avatar">
+    <div class="video-box">
+      <video id="video" playsinline></video>
+      <div class="placeholder" id="placeholder"><span class="big">🤟</span><span>Your signed translation will appear here.</span></div>
+    </div>
+    <div class="caption" id="caption">Press Translate in ASL to start.</div>
+    <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+    <div class="controls">
+      <button class="play" id="playBtn" disabled aria-label="Play or pause">▶</button>
+      <button class="chip speed on" data-rate="0.75">Slow</button>
+      <button class="chip speed" data-rate="1">Normal</button>
+      <button class="chip speed" data-rate="1.25">Fast</button>
+      <button class="chip" id="replayBtn" disabled>↺ Replay</button>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </section>
+</div>
 
-    function setStatus(msg) { statusEl.textContent = msg; }
-    function showError(msg) {
-      errorEl.textContent = msg;
-      errorEl.style.display = "block";
-      resultEl.style.display = "none";
-      signBtn.disabled = false;
+<div class="foot">Full experience in the Chrome extension: translate any page, explain it, and ask questions in ASL.<br>Powered by the Sign-Speak IRIS 5 API.</div>
+
+<script>
+"use strict";
+// Same-origin relative calls only: no keys in the client, works on
+// Render and on localhost without configuration.
+const AVATAR = { avatar: "v2-subject-1", background: "solid", background_color: "#000000" };
+const $ = id => document.getElementById(id);
+const textEl=$("text"), urlEl=$("url"), plainEl=$("plain");
+const video=$("video"), caption=$("caption"), statusEl=$("status"), errorEl=$("error");
+const playBtn=$("playBtn"), replayBtn=$("replayBtn"), progress=$("progress"), placeholder=$("placeholder");
+let rate=0.75, queue=[], index=-1, runToken=0, playing=false;
+
+document.querySelectorAll(".speed").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".speed").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); rate=parseFloat(b.dataset.rate); video.playbackRate=rate;
+}));
+
+function setStatus(m){statusEl.textContent=m||"";}
+function showError(m){errorEl.textContent=m;errorEl.style.display="block";}
+function clearError(){errorEl.style.display="none";}
+function splitSentences(text){
+  const clean=text.replace(/\s+/g," ").trim();
+  if(!clean) return [];
+  const parts=clean.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[clean];
+  const out=[];
+  for(const p of parts){
+    let s=p.trim(); if(!s) continue;
+    // Cap long sentences near 12 words so signing starts sooner,
+    // mirroring the extension splitter.
+    while(s.split(" ").length>14){
+      const words=s.split(" "); out.push(words.slice(0,12).join(" ")); s=words.slice(12).join(" ");
     }
-    function clearError() { errorEl.style.display = "none"; }
+    if(s) out.push(s);
+  }
+  return out.slice(0,24);
+}
+async function fetchJson(path,body){
+  const res=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(res.status===429) throw new Error("Too many requests right now. Please wait a minute and try again.");
+  if(!res.ok) throw new Error("The signing service could not complete that request ("+res.status+"). Please try again.");
+  return res.json();
+}
+async function prepare(item,plain){
+  // Plain language goes through /api/simplify (real rewrite, then
+  // signing); otherwise /api/sign signs the sentence as written.
+  const data=plain
+    ? await fetchJson("/api/simplify",{text:item.text,plain:true,...AVATAR})
+    : await fetchJson("/api/sign",{text:item.text,plain:false,...AVATAR});
+  if(data.simplified_text) item.text=data.simplified_text;
+  if(data.cached&&data.video_url){item.videoUrl=data.video_url;item.ready=true;return item;}
+  for(let i=0;i<360;i++){
+    const res=await fetch("/api/sign/"+encodeURIComponent(data.job_id));
+    if(!res.ok) throw new Error("Lost track of a signing job ("+res.status+"). Please try again.");
+    const st=await res.json();
+    if(st.status==="ready"&&st.video_url){item.videoUrl=st.video_url;item.ready=true;return item;}
+    if(st.status==="error") throw new Error("The signing service failed on one sentence. Please try again.");
+    await new Promise(r=>setTimeout(r,500));
+  }
+  throw new Error("Signing is taking too long. Please try again.");
+}
+function updateProgress(){
+  progress.style.width=queue.length?Math.round(((index+1)/queue.length)*100)+"%":"0";
+}
+async function playAt(i,token){
+  if(token!==runToken) return;
+  if(i>=queue.length){playing=false;playBtn.textContent="▶";setStatus("Finished. Press Replay to watch again.");replayBtn.disabled=false;return;}
+  index=i; updateProgress();
+  const item=queue[i];
+  caption.textContent=item.text;
+  setStatus("Preparing the signing…");
+  while(!item.promise&&token===runToken) await new Promise(r=>setTimeout(r,100));
+  try{ await item.promise; }catch(e){ if(token===runToken){showError(e.message);setStatus("");} return; }
+  if(token!==runToken) return;
+  caption.textContent=item.text;
+  placeholder.style.display="none";
+  video.src=item.videoUrl; video.playbackRate=rate;
+  playBtn.disabled=false; playBtn.textContent="❚❚"; playing=true; setStatus("");
+  try{ await video.play(); }catch(e){ playBtn.textContent="▶"; playing=false; setStatus("Press play to watch the signing."); }
+}
+video.addEventListener("ended",()=>{ if(playing) playAt(index+1,runToken); });
+playBtn.addEventListener("click",async()=>{
+  if(video.paused){video.playbackRate=rate;await video.play().catch(()=>{});playing=true;playBtn.textContent="❚❚";}
+  else{video.pause();playing=false;playBtn.textContent="▶";}
+});
+replayBtn.addEventListener("click",()=>{ if(queue.length) playAt(0,runToken); });
 
-    async function poll(jobId) {
-      let attempts = 0;
-      const maxAttempts = 80; // ~2 minutes at 1.5s
-      while (attempts < maxAttempts) {
-        attempts++;
-        const res = await fetch(`${BACKEND}/api/sign/${jobId}`);
-        if (!res.ok) {
-          if (res.status === 404) { showError("Job not found (404)."); return; }
-          if (res.status === 502) { showError("Sign service unavailable (502). Try again later."); return; }
-          showError(`Unexpected error (${res.status}).`);
-          return;
-        }
-        const data = await res.json();
-        if (data.status === "ready") {
-          setStatus("Ready.");
-          resultTextEl.textContent = data.text || "";
-          resultEl.style.display = "block";
-          if (data.video_url) {
-            videoWrap.innerHTML = `<video controls src="${data.video_url}" autoplay playsinline></video>`;
-            videoLink.href = data.video_url;
-            videoLink.style.display = "inline-block";
-          } else {
-            videoWrap.innerHTML = "<p class='muted'>Video URL not available yet.</p>";
-            videoLink.style.display = "none";
+function startQueue(sentences,plain){
+  const token=++runToken;
+  queue=sentences.map(text=>({text,ready:false,videoUrl:null,promise:null}));
+  index=-1; playing=false; replayBtn.disabled=true; updateProgress();
+  // Prepare up to 3 sentences in parallel; playback starts with the
+  // first one ready and the rest prepare behind it.
+  let next=0;
+  async function worker(){
+    while(next<queue.length&&token===runToken){
+      const item=queue[next++];
+      item.promise=prepare(item,plain);
+      item.promise.catch(()=>{});
+      await item.promise.catch(()=>{});
+    }
+  }
+  for(let k=0;k<Math.min(3,queue.length);k++) worker();
+  playAt(0,token);
+}
+function busy(b){$("translateBtn").disabled=b;$("explainBtn").disabled=b;}
+
+$("translateBtn").addEventListener("click",()=>{
+  clearError();
+  const sentences=splitSentences(textEl.value);
+  if(!sentences.length){showError("Paste some text first.");return;}
+  startQueue(sentences,plainEl.checked);
+});
+
+$("explainBtn").addEventListener("click",async()=>{
+  clearError();
+  const pageText=textEl.value.trim();
+  if(!pageText){showError("Paste the page text first, then press Explain.");return;}
+  busy(true); setStatus("Preparing the signing…");
+  const token=++runToken; queue=[]; index=-1; updateProgress();
+  const sentences=[];
+  try{
+    const res=await fetch("/api/explain/stream",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({title:"",url:urlEl.value.trim(),page_text:pageText})});
+    if(res.status===429) throw new Error("Too many requests right now. Please wait a minute and try again.");
+    if(!res.ok||!res.body) throw new Error("Explain is unavailable right now ("+res.status+"). Please try again.");
+    const reader=res.body.getReader(), dec=new TextDecoder(); let buf="", started=false;
+    for(;;){
+      const {done,value}=await reader.read(); if(done) break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split("\n"); buf=lines.pop();
+      for(const line of lines){
+        if(!line.trim()) continue;
+        const ev=JSON.parse(line);
+        if(ev.sentence){
+          sentences.push(ev.sentence);
+          // Start signing as soon as the first explained sentence
+          // arrives; later sentences join the same queue.
+          if(!started){started=true;startQueue(sentences.slice(),false);}
+          else{
+            const item={text:ev.sentence,ready:false,videoUrl:null,promise:null};
+            item.promise=prepare(item,false); item.promise.catch(()=>{});
+            queue.push(item); updateProgress();
           }
-          signBtn.disabled = false;
-          return;
         }
-        if (data.status === "error") {
-          showError("The signing job failed on the backend.");
-          signBtn.disabled = false;
-          return;
-        }
-        setStatus("Processing… (" + data.status + ")");
-        await new Promise(r => setTimeout(r, 1500));
       }
-      showError("The job is taking too long. Please try again.");
-      signBtn.disabled = false;
     }
-
-    signBtn.addEventListener("click", async (e) => {
-      e.preventDefault();
-      clearError();
-      resultEl.style.display = "none";
-      videoWrap.innerHTML = "";
-      const text = textEl.value.trim();
-      if (!text) { showError("Please enter some text."); return; }
-      signBtn.disabled = true;
-      setStatus("Creating signing job…");
-
-      try {
-        const res = await fetch(`${BACKEND}/api/sign`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, plain: plainEl.checked }),
-        });
-        if (res.status === 429) {
-          const ra = res.headers.get("Retry-After") || "unknown";
-          showError(`Rate limit exceeded (429). Try again in ${ra} seconds.`);
-          signBtn.disabled = false;
-          return;
-        }
-        if (res.status === 502) { showError("Sign service unavailable (502). Try again later."); signBtn.disabled = false; return; }
-        if (!res.ok) { showError(`Error ${res.status} creating job.`); signBtn.disabled = false; return; }
-        const data = await res.json();
-        if (data.cached && data.video_url) {
-          setStatus("Ready (from cache).");
-          resultTextEl.textContent = text;
-          resultEl.style.display = "block";
-          videoWrap.innerHTML = `<video controls src="${data.video_url}" autoplay playsinline></video>`;
-          videoLink.href = data.video_url;
-          videoLink.style.display = "inline-block";
-          signBtn.disabled = false;
-          return;
-        }
-        await poll(data.job_id);
-      } catch (err) {
-        showError("Network error: " + err.message);
-        signBtn.disabled = false;
-      }
-    });
-  </script>
+    if(!sentences.length) throw new Error("Explain returned no text. Please try again.");
+  }catch(e){ if(token===runToken||!queue.length){showError(e.message);setStatus("");} }
+  busy(false);
+});
+</script>
 </body>
 </html>
