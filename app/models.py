@@ -121,6 +121,12 @@ class SimplifyResponse(BaseModel):
     video_url: Optional[str] = Field(None, description="URL del video si ya esta listo")
 
 
+class SimplifyTextResponse(BaseModel):
+    """Respuesta de POST /api/simplify/text (solo texto, sin firma)."""
+
+    simplified_text: str
+
+
 class AskRequest(BaseModel):
     """Cuerpo de la peticion POST /api/ask.
 

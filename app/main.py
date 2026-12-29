@@ -25,6 +25,7 @@ from app.models import (
     ExplainResponse,
     JobResponse,
     SimplifyResponse,
+    SimplifyTextResponse,
     JobStatus,
 )
 from app import jobs as jobs_module
@@ -273,6 +274,38 @@ async def _simplify_best(texto: str) -> str:
     return rewritten or _simplify_text(texto)
 
 
+async def _simplified_text_cached(texto: str, ip: str) -> str:
+    """Plain-language rewrite, cached; never calls Sign-Speak.
+
+    Shared by /api/simplify (rewrite + sign) and
+    /api/simplify/text (rewrite only, for page-load prewarm:
+    Sr. Reyes, 2026-12-29 -- prepare the text on load, spend
+    Sign-Speak credit only after the click).
+    """
+    mode = llm_client.cache_namespace()
+    text_key = clave(texto, f"simplify-en2-text-{mode}")
+    cached_text = cache_get(text_key)
+    if cached_text and cached_text[1]:
+        return cached_text[1]
+    if not limiter.check(ip):
+        raise HTTPException(
+            status_code=429,
+            detail="Rate limit exceeded. Try again later.",
+            headers={"Retry-After": str(limiter.retry_after(ip))},
+        )
+    texto_simple = await _simplify_best(texto)
+    cache_put(text_key, None, texto_simple)
+    return texto_simple
+
+
+@app.post("/api/simplify/text", response_model=SimplifyTextResponse)
+async def create_simplify_text(req: SimplifyRequest, request: Request):
+    """Solo simplifica texto; NO crea job ni llama a Sign-Speak."""
+    texto_simple = await _simplified_text_cached(
+        req.text, _client_ip(request))
+    return SimplifyTextResponse(simplified_text=texto_simple)
+
+
 @app.post("/api/simplify", response_model=SimplifyResponse)
 async def create_simplify(req: SimplifyRequest, request: Request):
     """Simplifica el texto a lenguaje simple y crea un job de firma.
@@ -287,22 +320,7 @@ async def create_simplify(req: SimplifyRequest, request: Request):
     # Cache the rewrite itself: repeating a paragraph must not pay for
     # a second LLM call. The mode is part of the key so configuring an
     # LLM later does not serve stale heuristic rewrites.
-    mode = llm_client.cache_namespace()
-    text_key = clave(req.text, f"simplify-en2-text-{mode}")
-    cached_text = cache_get(text_key)
-    if cached_text and cached_text[1]:
-        texto_simple = cached_text[1]
-    else:
-        # Rate-limit before spending an LLM call, not only before the
-        # signing generation.
-        if not limiter.check(ip):
-            raise HTTPException(
-                status_code=429,
-                detail="Rate limit exceeded. Try again later.",
-                headers={"Retry-After": str(limiter.retry_after(ip))},
-            )
-        texto_simple = await _simplify_best(req.text)
-        cache_put(text_key, None, texto_simple)
+    texto_simple = await _simplified_text_cached(req.text, ip)
     key_hash = clave(texto_simple, f"{req.plain}{req.cache_suffix()}")
 
     # 1. Caché primero — mismo criterio que /api/sign: hit fresco
