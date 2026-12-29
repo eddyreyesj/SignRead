@@ -83,6 +83,16 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 .ask{margin-top:12px}
 .ask .sign{display:flex;align-items:center;gap:6px;color:var(--text)}
 .ask svg{width:16px;height:16px;flex:none}
+
+.selbox{margin-top:10px;background:#111;border:1px solid #2b2b2b;border-radius:20px;padding:22px}
+.selbox h2{text-align:left;font-size:1.3rem;margin-bottom:6px}
+.selbox>p{color:var(--muted);line-height:1.55;margin-bottom:16px}
+.mini-page{background:#fff;color:#1c1c1c;border-radius:14px;padding:18px 20px 26px;position:relative;margin-bottom:16px}
+.mini-page small{color:#c96a12;font-weight:700;letter-spacing:.06em}
+.mini-page h3{margin:4px 0 8px;font-size:1.1rem}
+.mini-page p{color:#444;line-height:1.55;font-size:.95rem}
+.hl{background:#ffd9ad;border-radius:4px;padding:1px 2px}
+.sign-btn{position:absolute;right:16px;bottom:-16px;background:#141414;color:#fff;border:1px solid var(--orange);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.88rem;white-space:nowrap}
 @media (max-width:820px){.hero,.cards{grid-template-columns:1fr}.hero{gap:36px;padding-block:40px}.how,.cta{padding-top:60px}}
 @media (max-width:640px){.bar{padding-inline:16px}nav{gap:10px 16px}}
 @media (max-width:420px){.ask{grid-template-columns:1fr 1fr}.ask .field{grid-column:1/-1}.ask div{text-align:center}}
@@ -109,6 +119,17 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
       <p class="kicker">CHROME EXTENSION · ASL</p>
       <h1>Any web page, <span>in ASL.</span></h1>
       <p class="lead">SignRead translates web pages into American Sign Language with a signing avatar. It is a Chrome extension built for Deaf people.</p>
+
+      <div class="selbox">
+        <h2>Select any text. <span>Sign it in ASL.</span></h2>
+        <p>No need to translate the whole page. Highlight one sentence and watch it signed.</p>
+        <div class="mini-page" role="img" aria-label="Example: a government benefits page with one sentence selected and a Sign in ASL button next to the selection.">
+          <small>GOVERNMENT BENEFITS</small>
+          <h3>Apply for housing support</h3>
+          <p><span class="hl">You can apply online, by phone, or in person at your local office.</span></p>
+          <span class="sign-btn" aria-hidden="true">🤟 Sign in ASL</span>
+        </div>
+      </div>
     </div>
     <div>
       <figure role="img" aria-label="SignRead panel with its signing avatar: header with Explain this page, the avatar signing on video, the written sentence below it, progress and playback controls, plain language and signing speed settings, and a row to ask about the page by text or by signing.">
