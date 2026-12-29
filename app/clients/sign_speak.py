@@ -106,7 +106,7 @@ class SignSpeakClient:
             json={
                 "session": {
                     "modalities": ["slr"],
-                    "slr": {"model": "iris.5.glance"},
+                    "slr": {"model": "iris.5.glimpse"},
                 },
                 "expires_after_seconds": 120,
             },
