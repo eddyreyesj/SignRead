@@ -1,6 +1,6 @@
 # SignRead
 
-<p align="center"><img src="https://signread.onrender.com/assets/readme-hero.jpg?v=3" alt="SignRead panel with its signing avatar" width="900"></p>
+<p align="center"><img src="https://signread.onrender.com/assets/readme-hero.jpg?v=4" alt="SignRead panel with its signing avatar" width="900"></p>
 
 **Any web page, in ASL.** SignRead is a Chrome extension that translates,
 explains and answers questions about any web page in American Sign Language,
