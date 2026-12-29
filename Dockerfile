@@ -15,6 +15,9 @@ COPY demo.html .
 COPY signread-judges.zip.b64 .
 COPY avatar.mp4.b64 .
 COPY avatar-poster.png.b64 .
+COPY readme-hero.jpg.b64 .
+COPY readme-how-it-works.jpg.b64 .
+COPY readme-settings.png.b64 .
 
 # Puerto del servicio: el host lo inyecta en PORT (Render: 10000);
 # en local, sin PORT, se usa 8003.

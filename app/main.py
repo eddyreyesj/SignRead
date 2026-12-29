@@ -1072,6 +1072,11 @@ _DEMO_PATH = Path(__file__).resolve().parent.parent / "demo.html"
 _JUDGES_ZIP_PATH = Path(__file__).resolve().parent.parent / "signread-judges.zip"
 _AVATAR_VIDEO_PATH = Path(__file__).resolve().parent.parent / "avatar.mp4"
 _AVATAR_POSTER_PATH = Path(__file__).resolve().parent.parent / "avatar-poster.png"
+_README_ASSETS = {
+    "readme-hero.jpg": "image/jpeg",
+    "readme-how-it-works.jpg": "image/jpeg",
+    "readme-settings.png": "image/png",
+}
 
 
 def _serve_asset(path: Path, media_type: str):
@@ -1099,6 +1104,17 @@ async def avatar_video():
 async def avatar_poster():
     """Fotograma del avatar: poster del video y modo reduced-motion."""
     return _serve_asset(_AVATAR_POSTER_PATH, "image/png")
+
+
+@app.get("/assets/{asset_name}")
+async def readme_asset(asset_name: str):
+    """Imágenes del README del repo, servidas con respaldo base64."""
+    media_type = _README_ASSETS.get(asset_name)
+    if media_type is None:
+        raise HTTPException(status_code=404, detail="Asset not available.")
+    return _serve_asset(
+        Path(__file__).resolve().parent.parent / asset_name, media_type
+    )
 
 
 @app.get("/download/signread-judges.zip")
