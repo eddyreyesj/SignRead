@@ -279,8 +279,8 @@ async def _simplified_text_cached(texto: str, ip: str) -> str:
 
     Shared by /api/simplify (rewrite + sign) and
     /api/simplify/text (rewrite only, for page-load prewarm:
-    Sr. Reyes, 2026-12-29 -- prepare the text on load, spend
-    Sign-Speak credit only after the click).
+    prepare the text on load, spend Sign-Speak credit only
+    after the click).
     """
     mode = llm_client.cache_namespace()
     text_key = clave(texto, f"simplify-en2-text-{mode}")
