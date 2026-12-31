@@ -17,6 +17,8 @@ FastAPI proxy for the SignRead Chrome extension. Holds the Sign-Speak and
 LLM keys server-side so judges need no account or key. The extension itself
 ships in the judges ZIP served by the website.
 
-Deploy: Render free web service, Docker runtime, this repo root.
-Set secrets in the Render dashboard only (see `.env.example`, Render
-section). Render injects `PORT`; the Dockerfile reads it (local: 8003).
+Live demo: https://signread-mu.vercel.app — download the judges ZIP there,
+load it unpacked in Chrome, and Explain, Translate and Ask work
+immediately. The proxy runs on Vercel; Render remains a backup deployment
+of this same code. Secrets are set in the host dashboard only, never in
+the repo.
